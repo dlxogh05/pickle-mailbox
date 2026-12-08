@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><base target="_top">
+<style>
+body{font:16px/1.6 system-ui,sans-serif;margin:0;padding:16px;background:#fff;color:#222}
+pre{white-space:pre-wrap;word-break:break-word;font:inherit;margin:0 0 120px}
+form{position:fixed;left:0;right:0;bottom:0;background:#f6f6f6;padding:10px;display:flex;gap:8px;border-top:1px solid #ddd}
+textarea{flex:1;font:inherit;padding:8px;height:3.2em;border:1px solid #ccc;border-radius:6px}
+button{font:inherit;padding:0 16px;border:0;border-radius:6px;background:#222;color:#fff}
+</style></head><body>
+<pre id="log"><?= text ?></pre>
+<form id="f"><textarea id="t" placeholder="적을 내용"></textarea><button>적기</button></form>
+<script>
+const K='<?= k ?>';
+const f=document.getElementById('f'),t=document.getElementById('t');
+window.scrollTo(0,document.body.scrollHeight);
+f.onsubmit=e=>{e.preventDefault();const v=t.value.trim();if(!v)return;
+f.querySelector('button').disabled=true;
+google.script.run.withSuccessHandler(()=>google.script.run.withSuccessHandler(s=>{document.getElementById('log').textContent=s;t.value='';f.querySelector('button').disabled=false;window.scrollTo(0,document.body.scrollHeight)}).getText(K)).withFailureHandler(err=>{alert(err);f.querySelector('button').disabled=false})
+.append('나',v,K);};
+</script></body></html>

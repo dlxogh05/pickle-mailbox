@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>우편함</title>
+<meta name="theme-color" content="#eef1ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151814" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="우편함">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="bar">
+  <h1>우편함</h1>
+  <p class="sync" id="sync" aria-live="polite"></p>
+  <button class="icon-btn" id="refresh" type="button" aria-label="새로 고침">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg>
+  </button>
+</header>
+
+<main id="log" class="log" aria-label="기록" aria-busy="true"><p class="empty">기록을 불러오는 중…</p></main>
+
+<form class="composer" id="composer" autocomplete="off">
+  <p class="notice" id="notice" role="status"></p>
+  <div class="field">
+    <label class="sr" for="text">적을 내용</label>
+    <textarea id="text" rows="1" placeholder="적을 내용" enterkeyhint="enter"></textarea>
+    <button class="send" id="send" type="submit" aria-label="적기" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5.5 11.5 6.5-6.5 6.5 6.5"/></svg>
+    </button>
+  </div>
+</form>
+
+<section class="setup" id="setup" hidden>
+  <form id="setup-form">
+    <h2>열쇠를 넣어 주세요</h2>
+    <p>PC의 <code>.claude/mailbox/token.txt</code>에 있는 값입니다. 이 폰에만 저장돼요.</p>
+    <label class="sr" for="key">열쇠</label>
+    <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="열쇠">
+    <button type="submit">열기</button>
+    <p class="notice" id="setup-notice" role="status"></p>
+  </form>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>

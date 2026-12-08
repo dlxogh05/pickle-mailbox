@@ -1,0 +1,160 @@
+:root {
+  color-scheme: light dark;
+  --ground: #eef1ec;
+  --paper: #f8faf6;
+  --ink: #1b1f1a;
+  --ink-2: #545c52;
+  --rule: #d6dcd2;
+  --me: #1b1f1a;
+  --pickle: #3d6a25;
+  --claude: #a8491f;
+  --other: #5a5f8a;
+  --danger: #a3261b;
+  --focus: #3d6a25;
+  --shadow: 0 -6px 18px rgb(27 31 26 / 0.07);
+  --font: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #151814;
+    --paper: #1d211c;
+    --ink: #e7ebe4;
+    --ink-2: #a3ab9f;
+    --rule: #2f352d;
+    --me: #e7ebe4;
+    --pickle: #9cc77f;
+    --claude: #e8916a;
+    --other: #a9adde;
+    --danger: #ff8a7d;
+    --focus: #9cc77f;
+    --shadow: 0 -6px 18px rgb(0 0 0 / 0.35);
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 16px/1.6 var(--font);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+::selection { background: color-mix(in oklab, var(--pickle) 30%, transparent); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* 상단 */
+.bar {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; gap: 12px;
+  padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+  background: color-mix(in oklab, var(--ground) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--rule);
+}
+.bar h1 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+.sync { margin: 0; flex: 1; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.icon-btn {
+  width: 40px; height: 40px; display: grid; place-items: center;
+  border: 0; border-radius: 10px; background: transparent; color: var(--ink);
+  cursor: pointer;
+}
+.icon-btn:hover { background: var(--rule); }
+.icon-btn svg, .send svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn.spin svg { animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 기록 */
+.log {
+  max-width: 720px; margin: 0 auto;
+  padding: 8px 16px calc(var(--composer-h, 80px) + 24px);
+}
+.day {
+  margin: 28px 0 10px;
+  font-size: 13px; font-weight: 600; color: var(--ink-2);
+  display: flex; align-items: center; gap: 10px;
+}
+.day::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+.entry {
+  display: grid; grid-template-columns: 30px 1fr; column-gap: 12px;
+  padding: 10px 0 12px;
+}
+.entry + .entry { border-top: 1px solid color-mix(in oklab, var(--rule) 60%, transparent); }
+.who-mark {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 13px; font-weight: 700; color: var(--paper);
+  background: var(--c, var(--other));
+  margin-top: 1px;
+}
+.meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; line-height: 1.4; }
+.who { font-weight: 700; font-size: 15px; color: var(--c, var(--other)); }
+.to { font-size: 14px; color: var(--ink-2); }
+.time { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.text { margin: 4px 0 0; white-space: pre-wrap; }
+.text a { color: inherit; text-decoration-color: color-mix(in oklab, var(--ink) 40%, transparent); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.entry[data-who="나"] { --c: var(--me); }
+.entry[data-who="피클"] { --c: var(--pickle); }
+.entry[data-who="Claude"] { --c: var(--claude); }
+.entry.fresh { animation: arrive 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes arrive { from { transform: translateY(14px); filter: blur(3px); } }
+.entry.pending { opacity: 0.6; }
+
+.empty { margin: 30vh auto 0; text-align: center; color: var(--ink-2); }
+
+/* 입력 */
+.composer {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 2;
+  padding: 8px 12px calc(env(safe-area-inset-bottom) + 10px);
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+  box-shadow: var(--shadow);
+}
+.field { max-width: 720px; margin: 0 auto; display: flex; align-items: flex-end; gap: 8px; }
+textarea {
+  flex: 1; resize: none; max-height: 9.6em;
+  padding: 10px 14px; border: 1px solid var(--rule); border-radius: 20px;
+  background: var(--ground); color: var(--ink);
+  font: inherit; line-height: 1.5; caret-color: var(--pickle);
+}
+textarea::placeholder { color: var(--ink-2); }
+textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+.send {
+  flex: none; width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center; border: 0; cursor: pointer;
+  background: var(--ink); color: var(--paper);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms;
+}
+.send:active:not(:disabled) { transform: scale(0.92); }
+.send:disabled { opacity: 0.3; cursor: default; }
+.notice { max-width: 720px; margin: 0 auto; font-size: 14px; color: var(--danger); }
+.notice:empty { display: none; }
+.composer .notice { padding: 0 4px 6px; }
+.notice.calm { color: var(--ink-2); }
+
+/* 처음 설정 */
+.setup {
+  position: fixed; inset: 0; z-index: 3;
+  display: grid; place-items: center; padding: 24px;
+  background: var(--ground);
+}
+.setup[hidden] { display: none; }
+.setup form { width: min(100%, 360px); display: grid; gap: 12px; }
+.setup h2 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+.setup p { margin: 0; color: var(--ink-2); font-size: 15px; }
+.setup code { font-size: 14px; }
+.setup input {
+  font: inherit; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid var(--rule); background: var(--paper); color: var(--ink);
+}
+.setup button {
+  font: inherit; font-weight: 700; padding: 12px; border: 0; border-radius: 12px;
+  background: var(--ink); color: var(--paper); cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry.fresh, .icon-btn.spin svg { animation: none; }
+}
