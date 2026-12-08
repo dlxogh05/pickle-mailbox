@@ -9,6 +9,7 @@ const fromHash = new URLSearchParams(location.hash.slice(1)).get('k');
 if (fromHash) { localStorage.setItem(KEY, fromHash); history.replaceState(null, '', location.pathname); }
 let token = localStorage.getItem(KEY) || '';
 let lastAt = 0;
+let newestSeen = ''; // 직전 화면의 마지막 글 시각. 이보다 새 글은 도착 움직임을 준다
 
 const MARK = { '나': '나', '피클': '피', 'Claude': 'C' };
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
@@ -33,7 +34,7 @@ function entryHtml(e, cls) {
   return '<article class="entry' + (cls ? ' ' + cls : '') + '" data-who="' + esc(who) + '">' +
     '<span class="who-mark" aria-hidden="true">' + esc(MARK[who] || who.slice(0, 1)) + '</span>' +
     '<div><div class="meta"><span class="who">' + esc(who) + '</span>' +
-    (e.to ? '<span class="to">→ ' + esc(e.to) + '</span>' : '') +
+    (e.to ? '<span class="to" data-to="' + esc(e.to) + '">→ ' + esc(e.to) + '</span>' : '') +
     '<time class="time" datetime="' + esc(e.at.replace(' ', 'T')) + '">' + esc(e.at.slice(11)) + '</time></div>' +
     '<p class="text">' + linkify(e.text) + '</p></div></article>';
 }
@@ -44,10 +45,14 @@ function render(entries, freshLast) {
   entries.forEach((e, i) => {
     const d = e.at.slice(0, 10);
     if (d !== day) { day = d; html += '<h2 class="day">' + dayLabel(d) + '</h2>'; }
-    html += entryHtml(e, freshLast && i === entries.length - 1 ? 'fresh' : '');
+    const isNew = newestSeen && e.at > newestSeen;
+    html += entryHtml(e, (freshLast && i === entries.length - 1) || isNew ? 'fresh' : '');
   });
+  const last = entries[entries.length - 1].at;
+  const grew = newestSeen && last > newestSeen;
+  newestSeen = last;
   log.innerHTML = html;
-  if (nearBottom || freshLast || !lastAt) scrollTo(0, document.body.scrollHeight);
+  if (nearBottom || freshLast || grew || !lastAt) scrollTo(0, document.body.scrollHeight);
 }
 function setSync(t, calm) {
   sync.textContent = t;
@@ -92,6 +97,7 @@ async function submit(ev) {
   const at = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + ' ' + hhmm(now);
   const empty = log.querySelector('.empty'); if (empty) log.innerHTML = '';
   log.insertAdjacentHTML('beforeend', entryHtml({ at, who: '나', text: v }, 'fresh pending'));
+  if (at > newestSeen) newestSeen = at;
   scrollTo(0, document.body.scrollHeight);
   text.value = ''; grow(); localStorage.removeItem(DRAFT);
   try {

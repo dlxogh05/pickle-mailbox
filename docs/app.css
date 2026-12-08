@@ -1,3 +1,10 @@
+@font-face {
+  font-family: "Pretendard Variable";
+  src: url("fonts/PretendardVariable.woff2") format("woff2-variations");
+  font-weight: 45 920;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light dark;
   --ground: #eef1ec;
@@ -32,7 +39,7 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--ink-2) var(--ground); }
 body {
   margin: 0;
   min-height: 100dvh;
@@ -50,7 +57,7 @@ body {
 .bar {
   position: sticky; top: 0; z-index: 2;
   display: flex; align-items: center; gap: 12px;
-  padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+  padding: calc(env(safe-area-inset-top) + 10px) max(16px, calc((100% - 720px) / 2 + 16px)) 10px;
   background: color-mix(in oklab, var(--ground) 92%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--rule);
@@ -93,6 +100,9 @@ body {
 .meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; line-height: 1.4; }
 .who { font-weight: 700; font-size: 15px; color: var(--c, var(--other)); }
 .to { font-size: 14px; color: var(--ink-2); }
+.to[data-to="나"] { color: var(--me); }
+.to[data-to="피클"] { color: var(--pickle); }
+.to[data-to="Claude"] { color: var(--claude); }
 .time { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .text { margin: 4px 0 0; white-space: pre-wrap; }
 .text a { color: inherit; text-decoration-color: color-mix(in oklab, var(--ink) 40%, transparent); text-underline-offset: 3px; overflow-wrap: anywhere; }
