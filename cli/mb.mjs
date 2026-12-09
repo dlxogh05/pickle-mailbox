@@ -3,7 +3,7 @@
 //   read [N]            우편함 최근 N개
 //   inbox               Claude 앞 안 읽은 글(나·피클이 쓴 글 중 받는쪽이 Claude거나 비어 있는 것)
 //   done                지금까지 글을 읽음으로 표시
-//   write TEXT [WHO] [TO]   우편함에 적기(기본 쓴쪽 Claude)
+//   send TEXT [WHO] [TO]    우편함에 적기(기본 쓴쪽 Claude)
 //   tabs                탭 목록  ·  tab NAME   탭 본문
 //   set NAME [FILE]     탭 본문 통째로 바꾸기(FILE 없으면 stdin). 우편함은 못 바꿈
 //   archive             오래된 우편함 글을 '보관' 탭으로 옮기기
@@ -46,7 +46,7 @@ try {
     const es = (await get()).entries;
     if (es.length) writeFileSync(SEEN, key(es[es.length - 1]));
     console.log('ok');
-  } else if (cmd === 'write' && a) {
+  } else if (cmd === 'send' && a) {
     await post({ who: b || 'Claude', to: c || '', text: a });
     console.log('ok');
   } else if (cmd === 'tabs') {
@@ -61,7 +61,7 @@ try {
   } else if (cmd === 'archive') {
     console.log('moved', (await post({ op: 'archive' })).moved);
   } else {
-    console.log('usage: read [N] | inbox | done | write TEXT [WHO] [TO] | tabs | tab NAME | set NAME [FILE] | archive');
+    console.log('usage: read [N] | inbox | done | send TEXT [WHO] [TO] | tabs | tab NAME | set NAME [FILE] | archive');
     process.exit(1);
   }
 } catch (err) {

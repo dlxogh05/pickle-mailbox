@@ -6,7 +6,7 @@
 - **앱**: 대화(우편함)와 나머지 탭을 읽기 전용 문서로 보여 준다. 적을 때 받는쪽(Claude·피클·메모)을 고른다.
 - **문서가 쌓이지 않게**: 우편함은 최근 10개만 둔다. 새 글이 들어올 때 48시간 넘은 앞쪽 글을 `보관` 탭으로 옮긴다(탭이 없으면 옮기지 않음). 할 일·메모·스레드 소스는 통째로 다시 쓰는 탭이라 늘지 않는다.
 - **폰·PC 앱**: `docs/` → GitHub Pages(PWA). 처음 한 번 `주소#k=열쇠`로 열면 열쇠가 그 기기에만 저장된다. 홈 화면에 추가하면 앱 하나로 열린다.
-- **Claude**: `node cli/mb.mjs inbox|done|read [N]|write "내용" [쓴쪽] [받는쪽]|tabs|tab 이름|set 이름 [파일]|archive`. 세션 시작 때 `~/.claude/hooks/mailbox-inject.mjs`가 Claude 앞 안 읽은 글을 띄운다(`done`으로 읽음 표시, 위치는 `~/.claude/mailbox/seen.txt`).
+- **Claude**: `node cli/mb.mjs inbox|done|read [N]|send "내용" [쓴쪽] [받는쪽]|tabs|tab 이름|set 이름 [파일]|archive`. 세션 시작 때 `~/.claude/hooks/mailbox-inject.mjs`가 Claude 앞 안 읽은 글을 띄운다(`done`으로 읽음 표시, 위치는 `~/.claude/mailbox/seen.txt`).
 - **피클**: 문서를 직접 읽고 쓴다.
 - **서버**: `apps-script/` — 구글 문서 앞의 Apps Script 웹앱. 이 저장소 판에는 `__DOC_ID__`·`__TOKEN__` 자리만 있고, 실제 값은 `~/.claude/mailbox/Code.gs`(배포본)에 있다.
 
