@@ -74,6 +74,41 @@ body {
 .icon-btn.spin svg { animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* 보기 고르기 */
+.views {
+  position: sticky; top: var(--bar-h, 61px); z-index: 2;
+  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  padding: 8px max(16px, calc((100% - 720px) / 2 + 16px));
+  background: color-mix(in oklab, var(--ground) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--rule);
+}
+.views button {
+  flex: none; font: inherit; font-size: 14px; font-weight: 600;
+  padding: 6px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--rule); background: transparent; color: var(--ink-2);
+}
+.views button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+/* 문서 탭 */
+.doc { max-width: 720px; margin: 0 auto; padding: 12px 16px 48px; }
+.doc[hidden], .log[hidden], .composer[hidden] { display: none; }
+.ln { margin: 0 0 8px; }
+.ln.head { margin: 22px 0 8px; font-size: 15px; font-weight: 700; color: var(--ink-2); }
+.ln.head:first-child { margin-top: 4px; }
+.ln.item { padding-left: 16px; text-indent: -16px; }
+.ln.item::before { content: "·"; display: inline-block; width: 16px; text-indent: 0; font-weight: 700; color: var(--ink-2); }
+.ln.todo { display: grid; grid-template-columns: 22px 1fr; }
+.ln.todo .box { width: 14px; height: 14px; margin-top: 5px; border: 1.5px solid var(--ink-2); border-radius: 4px; }
+.ln.todo.done { color: var(--ink-2); text-decoration: line-through; }
+.ln a { color: inherit; text-underline-offset: 3px; text-decoration-color: color-mix(in oklab, var(--ink) 40%, transparent); }
+
+/* 받는쪽 */
+.to-pick {
+  flex: none; height: 46px; padding: 0 10px; font: inherit; font-size: 14px; font-weight: 600;
+  border: 1px solid var(--rule); border-radius: 14px; background: var(--ground); color: var(--ink);
+}
+
 /* 기록 */
 .log {
   max-width: 720px; margin: 0 auto;

@@ -1,5 +1,5 @@
 // 앱 껍데기만 저장해 두고, 기록은 늘 새로 받는다(오프라인이면 app.js가 마지막 기록을 보여 줌)
-const V = 'mb-v2';
+const V = 'mb-v3';
 const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'fonts/PretendardVariable.woff2'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {

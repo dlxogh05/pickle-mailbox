@@ -1,20 +1,284 @@
 <!DOCTYPE html>
-<html><head><base target="_top">
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우편함</title>
 <style>
-body{font:16px/1.6 system-ui,sans-serif;margin:0;padding:16px;background:#fff;color:#222}
-pre{white-space:pre-wrap;word-break:break-word;font:inherit;margin:0 0 120px}
-form{position:fixed;left:0;right:0;bottom:0;background:#f6f6f6;padding:10px;display:flex;gap:8px;border-top:1px solid #ddd}
-textarea{flex:1;font:inherit;padding:8px;height:3.2em;border:1px solid #ccc;border-radius:6px}
-button{font:inherit;padding:0 16px;border:0;border-radius:6px;background:#222;color:#fff}
-</style></head><body>
-<pre id="log"><?= text ?></pre>
-<form id="f"><textarea id="t" placeholder="적을 내용"></textarea><button>적기</button></form>
+:root{--bg:#f6f7f9;--card:#fff;--line:#e8eaed;--text:#191b1f;--muted:#8b909a;--accent:#2f6bff;--soft:#eef3ff;--danger:#e5484d;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+font:16px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea{font:inherit;color:inherit;width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;outline:none}
+input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.hd{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:16px 18px 6px;background:rgba(246,247,249,.94);backdrop-filter:blur(10px)}
+.hd h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.3px}
+.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.grow{flex:1}
+.icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);font-size:18px;color:#5c6270}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:8px 18px 12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:9px 15px;border-radius:999px;background:#fff;border:1px solid var(--line);color:#5c6270;font-size:14px;font-weight:600;white-space:nowrap}
+.tab.on{background:var(--text);border-color:var(--text);color:#fff}
+main{padding:2px 18px 130px}
+.hd,.tabs,main{max-width:760px;margin-left:auto;margin-right:auto}
+.panel{max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(17,24,39,.04)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.who{font-weight:700;color:#3a3f4a;background:#f1f3f6;border-radius:999px;padding:2px 9px;font-size:12px}
+.at{margin-left:auto;font-variant-numeric:tabular-nums}
+.txt{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.65}
+.acts{display:flex;gap:8px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.btn{min-height:42px;padding:0 16px;border-radius:11px;font-size:14px;font-weight:600;background:#f3f5f8;color:#3a3f4a}
+.btn.pr{background:var(--accent);color:#fff}
+.btn.dg{color:var(--danger);background:#fdf0f0}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.5}
+.empty{text-align:center;color:var(--muted);font-size:14px;padding:54px 20px;line-height:1.8}
+.empty b{color:#3a3f4a}
+.doc{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.75}
+.foot{display:flex;gap:8px;margin:4px 0 20px}
+.foot .btn{flex:1;min-height:46px}
+.fab{position:fixed;right:18px;bottom:24px;z-index:20;height:54px;padding:0 22px 0 18px;border-radius:999px;background:var(--accent);color:#fff;
+font-size:16px;font-weight:700;display:flex;align-items:center;gap:7px;box-shadow:0 8px 24px rgba(47,107,255,.35)}
+.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;background:rgba(16,18,22,.45);opacity:0;pointer-events:none;transition:opacity .18s}
+.sheet.on{opacity:1;pointer-events:auto}
+.panel{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(18px);transition:transform .18s}
+.sheet.on .panel{transform:none}
+.panel h2{margin:0 0 14px;font-size:17px}
+.row{display:flex;gap:10px;margin-bottom:10px}
+.row>*{flex:1}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 5px 2px}
+textarea.big{min-height:180px;line-height:1.65;resize:vertical}
+.hint{font-size:12px;color:var(--muted);margin:8px 2px 0;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:100px;z-index:40;transform:translate(-50%,10px);opacity:0;transition:.2s;pointer-events:none;
+background:#191b1f;color:#fff;font-size:14px;padding:10px 18px;border-radius:999px;max-width:86%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.load{position:fixed;inset:0;z-index:35;display:grid;place-items:center;background:rgba(246,247,249,.72)}
+.spin{width:26px;height:26px;border:3px solid #dfe3ea;border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="hd">
+  <div class="grow">
+    <h1>우편함</h1>
+    <div class="sub" id="sub">불러오는 중…</div>
+  </div>
+  <button class="icon" id="reload" aria-label="새로고침">⟳</button>
+</div>
+<div class="tabs" id="tabs"></div>
+<main id="main"></main>
+<button class="fab hide" id="fab">＋ 새 글</button>
+
+<div class="sheet" id="sheet">
+  <div class="panel">
+    <h2 id="fTitle">새 글</h2>
+    <div class="row" id="whoRow">
+      <div><label>작성자</label><input id="fWho" placeholder="나" autocomplete="off"></div>
+      <div><label>받는이</label><input id="fTo" placeholder="(선택)" autocomplete="off"></div>
+    </div>
+    <label id="fLabel">내용</label>
+    <textarea class="big" id="fText" placeholder="적을 내용"></textarea>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="fCancel">취소</button>
+      <button class="btn pr" id="fSave">저장</button>
+    </div>
+    <div class="hint" id="fHint">작성자를 비우면 ‘나’로 저장되고, 시각은 저장할 때 자동으로 붙어요.</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="load hide" id="load"><div class="spin"></div></div>
+
 <script>
-const K='<?= k ?>';
-const f=document.getElementById('f'),t=document.getElementById('t');
-window.scrollTo(0,document.body.scrollHeight);
-f.onsubmit=e=>{e.preventDefault();const v=t.value.trim();if(!v)return;
-f.querySelector('button').disabled=true;
-google.script.run.withSuccessHandler(()=>google.script.run.withSuccessHandler(s=>{document.getElementById('log').textContent=s;t.value='';f.querySelector('button').disabled=false;window.scrollTo(0,document.body.scrollHeight)}).getText(K)).withFailureHandler(err=>{alert(err);f.querySelector('button').disabled=false})
-.append('나',v,K);};
-</script></body></html>
+var S = { tabs: [], cur: null, kind: null, entries: [], text: '', mode: null, editIndex: -1 };
+function $(id) { return document.getElementById(id); }
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+  });
+}
+function call(name) {
+  var args = [].slice.call(arguments, 1);
+  return new Promise(function (ok, no) {
+    google.script.run.withSuccessHandler(ok).withFailureHandler(no)[name].apply(null, args);
+  });
+}
+function toast(msg) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t._h);
+  t._h = setTimeout(function () { t.classList.remove('on'); }, 1900);
+}
+function busy(on) { $('load').classList.toggle('hide', !on); }
+function isMail(t) { return String(t || '').replace(/\s/g, '') === '인계·우편함'; }
+
+function renderTabs() {
+  $('tabs').innerHTML = S.tabs.map(function (t) {
+    return '<button class="tab' + (t.id === S.cur ? ' on' : '') + '" data-id="' + esc(t.id) + '">' + esc(t.title) + '</button>';
+  }).join('');
+}
+
+async function boot() {
+  busy(true);
+  try {
+    var r = await call('apiGet');
+    if (!r || !r.ok) throw new Error((r && r.error) || '불러오지 못했습니다.');
+    S.tabs = r.tabs || [];
+    $('sub').textContent = r.title || '';
+    var keep = S.cur && S.tabs.some(function (t) { return t.id === S.cur; }) ? S.cur : (S.tabs[0] || {}).id;
+    await openTab(keep);
+  } catch (e) {
+    $('main').innerHTML = '<div class="empty">불러오지 못했어요.<br>' + esc(e && e.message || e) + '</div>';
+  }
+  busy(false);
+}
+
+async function openTab(id, quiet) {
+  if (!id) return;
+  S.cur = id;
+  renderTabs();
+  if (!quiet) busy(true);
+  try {
+    var r = await call('apiTab', id);
+    if (!r || !r.ok) throw new Error((r && r.error) || '불러오지 못했습니다.');
+    S.kind = r.kind;
+    S.entries = r.entries || [];
+    S.text = r.text || '';
+    render();
+  } catch (e) {
+    $('main').innerHTML = '<div class="empty">불러오지 못했어요.<br>' + esc(e && e.message || e) + '</div>';
+    toast(e && e.message || '오류');
+  }
+  if (!quiet) busy(false);
+}
+
+function render() {
+  var mail = S.kind === 'mail';
+  $('fab').classList.toggle('hide', !mail);
+  if (mail) return renderMail();
+  return renderDoc();
+}
+
+function renderMail() {
+  var head = '<div class="meta" style="padding:0 4px 8px">' +
+    '<span>' + S.entries.length + '개 글</span><span class="at">최신 글이 위</span></div>';
+  var body;
+  if (!S.entries.length) {
+    body = '<div class="empty">아직 글이 없어요.<br>아래 <b>＋ 새 글</b>로 첫 글을 남겨 보세요.</div>';
+  } else {
+    body = S.entries.slice().reverse().map(function (e) {
+      return '<article class="card">' +
+        '<div class="meta"><span class="who">' + esc(e.who || '나') + '</span>' +
+        (e.to ? '<span>→ ' + esc(e.to) + '</span>' : '') +
+        '<span class="at">' + esc(e.at) + '</span></div>' +
+        '<div class="txt">' + esc(e.text) + '</div>' +
+        '<div class="acts"><button class="btn" data-act="edit" data-i="' + e.i + '">수정</button>' +
+        '<button class="btn dg" data-act="del" data-i="' + e.i + '">삭제</button></div></article>';
+    }).join('');
+  }
+  $('main').innerHTML = head + body + '<div class="foot"><button class="btn" id="editTab">탭 전체 텍스트 편집</button></div>';
+}
+
+function renderDoc() {
+  $('main').innerHTML =
+    '<article class="card"><div class="doc">' + esc(S.text || '(비어 있음)') + '</div></article>' +
+    '<div class="foot"><button class="btn pr" id="editTab">편집하기</button>' +
+    '<button class="btn" id="addLine">한 줄 적기</button></div>';
+}
+
+function openSheet(mode, opt) {
+  opt = opt || {};
+  S.mode = mode;
+  S.editIndex = opt.index == null ? -1 : opt.index;
+  $('sheet').classList.add('on');
+  $('whoRow').classList.toggle('hide', mode === 'tab');
+  $('fHint').classList.toggle('hide', mode === 'tab');
+  $('fTitle').textContent = mode === 'new' ? '새 글' : mode === 'edit' ? '글 수정' : '텍스트 편집';
+  $('fLabel').textContent = mode === 'tab' ? '전체 내용' : '내용';
+  $('fWho').value = opt.who || (mode === 'new' ? '나' : '');
+  $('fTo').value = opt.to || '';
+  $('fText').value = opt.text || '';
+  setTimeout(function () { $('fText').focus(); }, 120);
+}
+function closeSheet() { $('sheet').classList.remove('on'); }
+
+async function submitSheet() {
+  var txt = $('fText').value;
+  if (S.mode !== 'tab' && !txt.trim()) { toast('내용을 입력해 주세요.'); return; }
+  $('fSave').disabled = true;
+  try {
+    var r;
+    if (S.mode === 'new') {
+      r = await call('apiAppend', { who: $('fWho').value, to: $('fTo').value, text: txt });
+    } else if (S.mode === 'edit') {
+      r = await call('apiUpdateEntry', S.cur, S.editIndex, { who: $('fWho').value, to: $('fTo').value, text: txt });
+    } else {
+      r = await call('apiSaveText', S.cur, txt);
+    }
+    if (!r || !r.ok) throw new Error((r && r.error) || '저장하지 못했습니다.');
+    closeSheet();
+    toast('저장했어요');
+    await openTab(S.cur, true);
+  } catch (e) {
+    toast(e && e.message ? e.message : '저장하지 못했습니다.');
+  }
+  $('fSave').disabled = false;
+}
+
+async function removeEntry(i) {
+  try {
+    var r = await call('apiDeleteEntry', S.cur, i);
+    if (!r || !r.ok) throw new Error((r && r.error) || '삭제하지 못했습니다.');
+    toast('삭제했어요');
+    await openTab(S.cur, true);
+  } catch (e) {
+    toast(e && e.message ? e.message : '삭제하지 못했습니다.');
+  }
+}
+
+// 두 번 눌러야 지워지는 삭제 버튼
+var armedBtn = null, armTimer = null;
+function armDelete(btn, i) {
+  if (armedBtn === btn) {
+    clearTimeout(armTimer); armedBtn = null; btn.textContent = '삭제';
+    removeEntry(i);
+    return;
+  }
+  if (armedBtn) { armedBtn.textContent = '삭제'; }
+  armedBtn = btn; btn.textContent = '정말 삭제?';
+  clearTimeout(armTimer);
+  armTimer = setTimeout(function () { btn.textContent = '삭제'; armedBtn = null; }, 3000);
+}
+
+$('tabs').addEventListener('click', function (ev) {
+  var b = ev.target.closest('.tab');
+  if (b && b.dataset.id !== S.cur) openTab(b.dataset.id);
+});
+$('main').addEventListener('click', function (ev) {
+  var act = ev.target.closest('[data-act]');
+  if (act) {
+    var i = Number(act.dataset.i);
+    var e = S.entries[i];
+    if (act.dataset.act === 'edit' && e) openSheet('edit', { index: i, who: e.who, to: e.to, text: e.text });
+    if (act.dataset.act === 'del') armDelete(act, i);
+    return;
+  }
+  if (ev.target.closest('#editTab')) openSheet('tab', { text: S.text });
+  if (ev.target.closest('#addLine')) openSheet('tab', { text: (S.text ? S.text.replace(/\s+$/, '') + '\n' : '') });
+});
+$('fab').addEventListener('click', function () { openSheet('new', {}); });
+$('reload').addEventListener('click', function () { boot(); });
+$('fCancel').addEventListener('click', closeSheet);
+$('fSave').addEventListener('click', submitSheet);
+$('sheet').addEventListener('click', function (ev) { if (ev.target === $('sheet')) closeSheet(); });
+
+boot();
+</script>
+</body>
+</html>
