@@ -9,7 +9,7 @@
 
 /next
 
-**[2026-12-09] 브리핑(피클-우편함) v8** — 서버 v8 배포(피클 v7 위에 덧붙임: 모든 POST 열쇠 확인, GET all=1 탭 본문, op set_tab/archive, 우편함 10개 유지·48시간 지난 글은 '보관' 탭으로). 앱: 대화·할 일·메모·스레드 소스 보기, 받는쪽 선택(bd3c26b, Pages 배포). CLI mb.mjs: inbox·done·tabs·tab·set·archive. 전역 SessionStart 훅 mailbox-inject.mjs 추가.
+**[2026-12-09] 브리핑(브리핑) v8** — 서버 v8 배포(피클 v7 위에 덧붙임: 모든 POST 열쇠 확인, GET all=1 탭 본문, op set_tab/archive, 우편함 10개 유지·48시간 지난 글은 '보관' 탭으로). 앱: 대화·할 일·메모·스레드 소스 보기, 받는쪽 선택(bd3c26b, Pages 배포). CLI mb.mjs: inbox·done·tabs·tab·set·archive. 전역 SessionStart 훅 mailbox-inject.mjs 추가.
 남은 일:
   1. 피클이 '보관' 탭 만들었는지 확인(없으면 보관 이동 꺼짐) — node cli/mb.mjs tabs
   2. 폰에서 앱 새로 고침 후 화면 확인(사용자)
